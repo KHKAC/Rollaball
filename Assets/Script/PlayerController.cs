@@ -4,20 +4,23 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    public float speed = 0f;
+    public TMP_Text countText;
+    public GameObject youWinText;
+
     Rigidbody rb;
     int count;
     int totalCnt;
     float movementX;
     float movementY;
-    public float speed = 0f;
-    public TMP_Text countText;
-    public GameObject youWinText;
-
+    GameObject enemyGameObj;
+    
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         count = 0;
         totalCnt = GameObject.FindGameObjectsWithTag("PICKUP").Length;
+        enemyGameObj = GameObject.FindGameObjectWithTag("ENEMY");
         SetCountText();
         youWinText.SetActive(false);
     }
@@ -45,6 +48,16 @@ public class PlayerController : MonoBehaviour
             SetCountText();
         }
     }
+    void OnCollisionEnter(Collision collision)
+    {
+        if(collision.gameObject.CompareTag("ENEMY"))
+        {
+            // Destroy(gameObject);
+            gameObject.SetActive(false);
+            youWinText.SetActive(true);
+            youWinText.GetComponent<TMP_Text>().text = "You Lose!";
+        }
+    }
 
     void SetCountText()
     {
@@ -52,6 +65,8 @@ public class PlayerController : MonoBehaviour
         if(count >= totalCnt)
         {
             youWinText.SetActive(true);
+            // Destroy(GameObject.FindGameObjectWithTag("ENEMY"));
+            Destroy(enemyGameObj);
         }
     }
 }
